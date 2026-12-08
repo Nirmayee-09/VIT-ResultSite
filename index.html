@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VIT Pune - Semester III Examination Results (Winter 2024-25)</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- html2pdf.js for client-side PDF export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+
+  <!-- ================= TOP HEADER ================= -->
+  <header class="main-header">
+    <div class="header-inner">
+      <div class="branding">
+        <img src="vit_logo.png" alt="VIT Logo" class="header-logo" id="header-vit-logo">
+        <div class="brand-text">
+          <h1>Vishwakarma Institute of Technology, Pune</h1>
+          <p>(An Autonomous Institute affiliated to Savitribai Phule Pune University) &bull; Examination Portal</p>
+        </div>
+      </div>
+      <div class="header-user-status" id="header-user-status" style="display: none;">
+        <button class="btn-nav-back" onclick="handleGoBack()" title="Go back to previous page">&larr; Back</button>
+        <span class="user-badge" id="logged-user-label">Logged In</span>
+        <button class="btn-nav-logout" onclick="performLogout()">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= MAIN CONTAINER ================= -->
+  <main class="main-container">
+
+    <!-- ================= AUTHENTICATION VIEW (DEFAULT) ================= -->
+    <section id="view-auth" class="auth-wrapper">
+      <div class="auth-header">
+        <h2>VIT Examination Result Portal</h2>
+        <p>Second Year B.Tech (Div D) &bull; Semester III Examination</p>
+      </div>
+
+      <!-- Role Selection Tabs -->
+      <div class="auth-role-tabs">
+        <button class="auth-role-tab active" id="tab-student" onclick="switchAuthRole('student')">
+          Student Portal
+        </button>
+        <button class="auth-role-tab" id="tab-admin" onclick="switchAuthRole('admin')">
+          Admin Portal
+        </button>
+      </div>
+
+      <div class="auth-body">
+
+        <!-- ================= STUDENT AUTH ================= -->
+        <div id="student-auth-container">
+          
+          <div class="auth-toggle-mode">
+            <button class="toggle-mode-btn active" id="btn-mode-student-login" onclick="setStudentMode('login')">
+              Sign In
+            </button>
+            <button class="toggle-mode-btn" id="btn-mode-student-signup" onclick="setStudentMode('signup')">
+              Sign Up
+            </button>
+          </div>
+
+          <!-- Student Login Form -->
+          <form id="form-student-login" onsubmit="handleStudentLogin(event)">
+            <div class="form-group">
+              <label for="student-login-id">PRN or Roll Number</label>
+              <input type="text" id="student-login-id" placeholder="Enter PRN (e.g. 12411945) or Roll No" required autocomplete="username">
+            </div>
+            <div class="form-group">
+              <label for="student-login-pass">Password</label>
+              <input type="password" id="student-login-pass" placeholder="Enter password (default: student123)" required autocomplete="current-password">
+            </div>
+            <button type="submit" class="btn-submit">Sign In to View Marksheet</button>
+            <div class="auth-switch-text">
+              Don't have an account? <a onclick="setStudentMode('signup')">Sign Up here</a>
+            </div>
+          </form>
+
+          <!-- Student Sign Up Form -->
+          <form id="form-student-signup" onsubmit="handleStudentSignup(event)" style="display: none;">
+            <div class="form-group">
+              <label for="student-signup-prn">PRN Number</label>
+              <input type="text" id="student-signup-prn" placeholder="Enter your 8-digit PRN (e.g. 12411945)" required>
+            </div>
+            <div class="form-group">
+              <label for="student-signup-roll">Roll Number (1 to 75)</label>
+              <input type="number" id="student-signup-roll" placeholder="Enter your Roll No in Div D" min="1" max="75">
+            </div>
+            <div class="form-group">
+              <label for="student-signup-name">Student Full Name</label>
+              <input type="text" id="student-signup-name" placeholder="Enter full name as per records">
+            </div>
+            <div class="form-group">
+              <label for="student-signup-pass">Create Password</label>
+              <input type="password" id="student-signup-pass" placeholder="Create a password (min 4 characters)" required autocomplete="new-password">
+            </div>
+            <button type="submit" class="btn-submit">Sign Up &amp; View Marksheet</button>
+            <div class="auth-switch-text">
+              Already have an account? <a onclick="setStudentMode('login')">Sign In here</a>
+            </div>
+          </form>
+
+
+        </div>
+
+        <!-- ================= ADMIN AUTH ================= -->
+        <div id="admin-auth-container" style="display: none;">
+          
+          <div class="auth-toggle-mode">
+            <button class="toggle-mode-btn active" id="btn-mode-admin-login" onclick="setAdminMode('login')">
+              Sign In
+            </button>
+            <button class="toggle-mode-btn" id="btn-mode-admin-signup" onclick="setAdminMode('signup')">
+              Sign Up
+            </button>
+          </div>
+
+          <!-- Admin Login Form -->
+          <form id="form-admin-login" onsubmit="handleAdminLogin(event)">
+            <div class="form-group">
+              <label for="admin-login-user">Admin Username</label>
+              <input type="text" id="admin-login-user" value="admin" required autocomplete="username">
+            </div>
+            <div class="form-group">
+              <label for="admin-login-pass">Admin Password</label>
+              <input type="password" id="admin-login-pass" value="admin123" required autocomplete="current-password">
+            </div>
+            <button type="submit" class="btn-submit">Sign In to Admin Dashboard</button>
+            <div class="auth-switch-text">
+              Need another admin profile? <a onclick="setAdminMode('signup')">Sign Up here</a>
+            </div>
+          </form>
+
+          <!-- Admin Sign Up Form -->
+          <form id="form-admin-signup" onsubmit="handleAdminSignup(event)" style="display: none;">
+            <div class="form-group">
+              <label for="admin-signup-user">New Admin Username</label>
+              <input type="text" id="admin-signup-user" placeholder="Choose a username" required>
+            </div>
+            <div class="form-group">
+              <label for="admin-signup-name">Administrator Full Name</label>
+              <input type="text" id="admin-signup-name" placeholder="Enter administrator name" required>
+            </div>
+            <div class="form-group">
+              <label for="admin-signup-pass">Admin Password</label>
+              <input type="password" id="admin-signup-pass" placeholder="Create admin password" required autocomplete="new-password">
+            </div>
+            <button type="submit" class="btn-submit">Create Admin Account</button>
+            <div class="auth-switch-text">
+              Already have an admin account? <a onclick="setAdminMode('login')">Sign In here</a>
+            </div>
+          </form>
+
+          <div class="auth-help-box">
+            <strong>Default Administrator Credentials:</strong><br>
+            Username: <code>admin</code><br>
+            Password: <code>admin123</code>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ================= LOGGED-IN STUDENT MARKSHEET VIEW ================= -->
+    <section id="view-student-marksheet" style="display: none;">
+      
+      <div class="marksheet-wrapper" id="marksheet-wrapper">
+        
+        <!-- Action Bar -->
+        <div class="marksheet-actions">
+          <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <button class="btn-back" onclick="handleGoBack()" title="Go back to previous page">
+              &larr; Back
+            </button>
+            <div class="marksheet-welcome" id="student-welcome-text">
+              Welcome, Candidate
+            </div>
+          </div>
+          <div class="actions-btn-group">
+            <button class="btn-edit-card" id="btn-admin-edit-marksheet" style="display: none;" onclick="openModifyCurrentStudentPage()">
+              Modify Details / Marks
+            </button>
+            <button class="btn-download" onclick="downloadMarksheetPDF()">
+              Download Official PDF
+            </button>
+            <button class="btn-print" onclick="window.print()">
+              Print Marksheet
+            </button>
+          </div>
+        </div>
+
+        <!-- Authentic Printable Marksheet Document -->
+        <div class="marksheet-printable" id="marksheet-printable">
+          
+          <!-- Header -->
+          <div class="ms-header">
+            <img src="vit_logo.png" alt="VIT Logo" class="ms-logo">
+            <div class="ms-title-block">
+              <div class="ms-trust">Bansilal Ramnath Agarwal Charitable Trust's</div>
+              <div class="ms-college">VISHWAKARMA INSTITUTE OF TECHNOLOGY, PUNE</div>
+              <div class="ms-autonomous">(An Autonomous Institute affiliated to Savitribai Phule Pune University)</div>
+              <div class="ms-report-type">STATEMENT OF GRADES / MARKSHEET</div>
+              <div class="ms-exam-session">SECOND YEAR B.TECH (COMPUTER / IT) &bull; SEMESTER III EXAMINATION (WINTER 2024-25)</div>
+            </div>
+          </div>
+
+          <!-- Student Profile Grid -->
+          <div class="ms-candidate-info">
+            <div class="info-item"><span class="label">Candidate Name:</span><span class="val" id="ms-name">-</span></div>
+            <div class="info-item"><span class="label">PRN Number:</span><span class="val" id="ms-prn">-</span></div>
+            <div class="info-item"><span class="label">Roll Number:</span><span class="val" id="ms-roll">-</span></div>
+            <div class="info-item"><span class="label">Class &amp; Div:</span><span class="val" id="ms-div">S.Y. B.Tech (Div D)</span></div>
+            <div class="info-item"><span class="label">Branch:</span><span class="val">Computer Engineering</span></div>
+            <div class="info-item"><span class="label">Academic Year:</span><span class="val">2024 - 2025</span></div>
+          </div>
+
+          <!-- Detailed Course Marks & Grades Table -->
+          <table class="ms-grades-table">
+            <thead>
+              <tr>
+                <th style="width: 12%;">Course Code</th>
+                <th style="width: 32%; text-align: left;">Course Title</th>
+                <th style="width: 8%;">Credits</th>
+                <th style="width: 10%;">MSE Marks<br>(30%)</th>
+                <th style="width: 10%;">ESE Marks<br>(70%)</th>
+                <th style="width: 10%;">Total Marks<br>(100)</th>
+                <th style="width: 8%;">Grade</th>
+                <th style="width: 10%;">Grade Point</th>
+                <th style="width: 10%;">Credit Points</th>
+              </tr>
+            </thead>
+            <tbody id="ms-grades-body">
+              <!-- Dynamically populated rows -->
+            </tbody>
+            <tfoot>
+              <tr style="background: #f1f5f9; font-weight: 700;">
+                <td colspan="2" class="text-left" style="padding-left: 12px;">Total Summary</td>
+                <td id="ms-foot-credits">9</td>
+                <td id="ms-foot-mse">-</td>
+                <td id="ms-foot-ese">-</td>
+                <td id="ms-foot-total">-</td>
+                <td>-</td>
+                <td>-</td>
+                <td id="ms-foot-credit-points">-</td>
+              </tr>
+            </tfoot>
+          </table>
+
+          <!-- Result & Performance Summary Cards -->
+          <div class="ms-summary-grid">
+            <div class="summary-card">
+              <div class="card-title">Credits Registered</div>
+              <div class="card-value">9</div>
+            </div>
+            <div class="summary-card">
+              <div class="card-title">Credits Earned</div>
+              <div class="card-value" id="ms-earned-credits">9</div>
+            </div>
+            <div class="summary-card">
+              <div class="card-title">Aggregate Marks</div>
+              <div class="card-value" id="ms-aggregate-marks">- / 300</div>
+            </div>
+            <div class="summary-card highlight">
+              <div class="card-title">Semester SGPA</div>
+              <div class="card-value" id="ms-sgpa">-</div>
+            </div>
+            <div class="summary-card">
+              <div class="card-title">Final Result</div>
+              <div class="card-value" id="ms-status-badge">-</div>
+            </div>
+          </div>
+
+          <!-- Grading System Reference -->
+          <div class="ms-legend">
+            <strong>Grading Scale:</strong>
+            A+ : Outstanding (10 pts, &ge;90%) | A : Excellent (9 pts, 80-89%) | B+ : Very Good (8 pts, 70-79%) |
+            B : Good (7 pts, 60-69%) | C+ : Fair (6 pts, 50-59%) | C : Average (5 pts, 45-49%) | D : Marginal (4 pts, 40-44%) | F : Fail (0 pts, &lt;40%).
+            <br>
+            <strong>Formula:</strong> SGPA = &sum;(Course Credits &times; Grade Point) / &sum;(Course Credits). Minimum passing requirement: Grade D or above in each course.
+          </div>
+
+          <!-- Official Signatures -->
+          <div class="ms-signatures">
+            <div class="sig-block">
+              <div class="seal-badge">VIT EXAM CELL<br>PUNE</div>
+              <div style="font-size: 0.75rem; color: #64748b; margin-top: 6px;">Date: 15/01/2025</div>
+            </div>
+            <div class="sig-block">
+              <div class="sig-line">Prepared &amp; Verified By</div>
+            </div>
+            <div class="sig-block">
+              <div class="sig-line">Dean - Academics</div>
+            </div>
+            <div class="sig-block">
+              <div class="sig-line">Controller of Examinations</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ================= LOGGED-IN ADMIN DASHBOARD ================= -->
+    <section id="view-admin-dashboard" class="admin-dashboard" style="display: none;">
+      
+      <!-- Admin Top Bar -->
+      <div class="admin-top-bar">
+        <div class="admin-welcome">
+          <h2>Examination Controller Dashboard</h2>
+          <p>Class: S.Y. B.Tech Div D &bull; Total Candidates: <span id="admin-total-candidates">75</span> &bull; Semester III Results</p>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn-primary" onclick="openAddStudentPage()">Add Student</button>
+        </div>
+      </div>
+
+      <!-- Admin Sub Navigation -->
+      <div class="admin-subnav">
+        <button class="subnav-btn active" id="subtab-btn-ranklists" onclick="switchAdminSubtab('ranklists')">
+          Subject Rank Lists
+        </button>
+        <button class="subnav-btn" id="subtab-btn-search" onclick="switchAdminSubtab('search')">
+          Student Search (All 3 Subjects)
+        </button>
+        <button class="subnav-btn" id="subtab-btn-mastersheet" onclick="switchAdminSubtab('mastersheet')">
+          Class Master Sheet (All 75)
+        </button>
+      </div>
+
+      <!-- SUBTAB 1: SUBJECT RANK LISTS -->
+      <div id="admin-subtab-ranklists" class="admin-subtab-content">
+        <div style="background: white; padding: 20px; border-radius: var(--radius-lg); border: 1px solid var(--vit-border);">
+          <div style="margin-bottom: 12px;">
+            <h3 style="color: var(--vit-primary); font-size: 1.15rem; margin-bottom: 4px;">Subject-wise Rank Lists</h3>
+            <p style="font-size: 0.85rem; color: var(--vit-text-muted);">
+              Choose a subject below to view the ranked list of all 75 students from Rank 1 to Rank 75.
+            </p>
+          </div>
+
+          <!-- Subject Buttons Selector -->
+          <div class="subject-selector-bar">
+            <button class="subj-pill-btn active" id="btn-subj-all" onclick="loadSubjectRanklist('overall')">
+              Overall Class Ranklist
+            </button>
+            <button class="subj-pill-btn" id="btn-subj-ads" onclick="loadSubjectRanklist('ads')">
+              Advanced Data Structures (ADS)
+            </button>
+            <button class="subj-pill-btn" id="btn-subj-ai" onclick="loadSubjectRanklist('ai')">
+              Artificial Intelligence (AI)
+            </button>
+            <button class="subj-pill-btn" id="btn-subj-os" onclick="loadSubjectRanklist('os')">
+              Operating Systems (OS)
+            </button>
+          </div>
+
+          <!-- Rank Table -->
+          <div class="table-responsive">
+            <table class="data-table" id="ranklist-table">
+              <thead>
+                <tr id="ranklist-head-row">
+                  <!-- Dynamic Headers -->
+                </tr>
+              </thead>
+              <tbody id="ranklist-body">
+                <!-- Dynamic Rank Rows -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBTAB 2: STUDENT SEARCH SECTION -->
+      <div id="admin-subtab-search" class="admin-subtab-content" style="display: none;">
+        <div style="background: white; padding: 20px; border-radius: var(--radius-lg); border: 1px solid var(--vit-border);">
+          <h3 style="color: var(--vit-primary); font-size: 1.15rem; margin-bottom: 6px;">Student Search &amp; 3-Subject Marks</h3>
+          <p style="font-size: 0.85rem; color: var(--vit-text-muted); margin-bottom: 16px;">
+            Search any student by name, PRN number, or roll number to view their scores across all three subjects (ADS, AI, OS).
+          </p>
+
+          <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 16px;">
+            <div class="form-group" style="max-width: 500px; flex: 1; margin-bottom: 0;">
+              <input type="text" id="admin-search-input" placeholder="Search by candidate name, PRN, or roll number..." oninput="handleAdminSearch(this.value)">
+            </div>
+            <button class="btn-primary" onclick="openAddStudentPage()">Add Student</button>
+          </div>
+
+          <!-- Live Search Cards Grid -->
+          <div class="search-results-grid" id="admin-search-results">
+            <!-- Dynamically populated student cards -->
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBTAB 3: MASTER CLASS SHEET -->
+      <div id="admin-subtab-mastersheet" class="admin-subtab-content" style="display: none;">
+        <div style="background: white; padding: 20px; border-radius: var(--radius-lg); border: 1px solid var(--vit-border);">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
+            <div>
+              <h3 style="color: var(--vit-primary); font-size: 1.15rem;">Class Master Result Sheet</h3>
+              <p style="font-size: 0.85rem; color: var(--vit-text-muted);">Consolidated results of all 75 students with individual subject scores.</p>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button class="btn-primary" onclick="openAddStudentPage()">Add Student</button>
+              <button class="btn-download" onclick="exportToCSV()">Export to CSV</button>
+              <button class="btn-print" onclick="window.print()">Print Summary</button>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 12px; margin-bottom: 14px; flex-wrap: wrap;">
+            <input type="text" id="table-filter-input" placeholder="Filter in table..." style="padding: 8px 12px; border: 1px solid var(--vit-border); border-radius: var(--radius-sm); font-size: 0.9rem;" oninput="filterMasterTable(this.value)">
+            <select id="status-filter-select" onchange="filterMasterByStatus(this.value)" style="padding: 8px 12px; border: 1px solid var(--vit-border); border-radius: var(--radius-sm); font-size: 0.9rem;">
+              <option value="ALL">All Students (75)</option>
+              <option value="PASS">Passed Students (73)</option>
+              <option value="FAIL">Failed Students (2)</option>
+            </select>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table" id="master-table">
+              <thead>
+                <tr>
+                  <th>Roll</th>
+                  <th>PRN</th>
+                  <th>Student Name</th>
+                  <th>ADS (Total/100)</th>
+                  <th>AI (Total/100)</th>
+                  <th>OS (Total/100)</th>
+                  <th>Aggregate Marks</th>
+                  <th>Credits</th>
+                  <th>SGPA</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="master-table-body">
+                <!-- Dynamic Rows -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ================= STUDENT RECORD MANAGEMENT PAGE (ADD / MODIFY) ================= -->
+    <section id="view-student-form" class="form-page-section" style="display: none;">
+      <div class="form-page-container">
+        
+        <!-- Top Navigation Bar -->
+        <div class="form-page-top-bar">
+          <button type="button" class="btn-back" onclick="cancelStudentForm()" title="Return to Admin Dashboard">
+            &larr; Back to Admin Dashboard
+          </button>
+          <span class="form-page-badge" id="form-page-badge">Candidate Form</span>
+        </div>
+
+        <div class="card crud-form-card">
+          <div class="crud-form-header">
+            <h2 id="student-form-title">Add New Student Record</h2>
+            <p class="crud-form-subtitle">
+              Manage candidate academic profile and examination scores. Ranklists, marksheets, and SGPA will update automatically.
+            </p>
+          </div>
+
+          <form id="student-crud-form" onsubmit="handleStudentFormSubmit(event)">
+            <input type="hidden" id="crud-original-roll" value="">
+            <input type="hidden" id="crud-original-prn" value="">
+            <input type="hidden" id="crud-mode" value="add">
+
+            <!-- Candidate Details -->
+            <div class="crud-card-section">
+              <h3 class="crud-section-heading">1. Candidate Information</h3>
+              <p class="crud-section-note">
+                Enter candidate identification details. Student password is maintained securely by the student account and cannot be viewed or modified by administrators.
+              </p>
+              <div class="crud-grid-3">
+                <div class="form-group">
+                  <label for="crud-roll">Roll Number *</label>
+                  <input type="number" id="crud-roll" required min="1" max="999" placeholder="e.g. 76">
+                </div>
+                <div class="form-group">
+                  <label for="crud-prn">PRN Number *</label>
+                  <input type="text" id="crud-prn" required placeholder="e.g. 12415999">
+                </div>
+                <div class="form-group">
+                  <label for="crud-div">Division *</label>
+                  <input type="text" id="crud-div" value="D" required maxlength="5">
+                </div>
+              </div>
+
+              <div class="form-group" style="margin-top: 14px; margin-bottom: 0;">
+                <label for="crud-name">Student Full Name *</label>
+                <input type="text" id="crud-name" required placeholder="Enter student full name">
+              </div>
+            </div>
+
+            <!-- Subject Examination Marks -->
+            <div class="crud-card-section">
+              <h3 class="crud-section-heading">2. Semester Examination Marks</h3>
+              <p class="crud-section-note">
+                Enter MSE Marks (Weightage: 30%, Max 30) and ESE Marks (Weightage: 70%, Max 70) for all Semester III subjects.
+              </p>
+
+              <!-- ADS -->
+              <div class="crud-subject-box">
+                <div class="crud-subj-header">
+                  <strong>Advanced Data Structures (ADS) - CS2001 (3 Credits)</strong>
+                  <span class="crud-subj-preview" id="preview-ads">Total: 0/100 | Grade: F</span>
+                </div>
+                <div class="crud-grid-2">
+                  <div class="form-group">
+                    <label for="crud-ads-mse">MSE Marks (Max 30) *</label>
+                    <input type="number" id="crud-ads-mse" required min="0" max="30" value="0" oninput="updateStudentFormLivePreview()">
+                  </div>
+                  <div class="form-group">
+                    <label for="crud-ads-ese">ESE Marks (Max 70) *</label>
+                    <input type="number" id="crud-ads-ese" required min="0" max="70" value="0" oninput="updateStudentFormLivePreview()">
+                  </div>
+                </div>
+              </div>
+
+              <!-- AI -->
+              <div class="crud-subject-box">
+                <div class="crud-subj-header">
+                  <strong>Artificial Intelligence (AI) - CS2003 (3 Credits)</strong>
+                  <span class="crud-subj-preview" id="preview-ai">Total: 0/100 | Grade: F</span>
+                </div>
+                <div class="crud-grid-2">
+                  <div class="form-group">
+                    <label for="crud-ai-mse">MSE Marks (Max 30) *</label>
+                    <input type="number" id="crud-ai-mse" required min="0" max="30" value="0" oninput="updateStudentFormLivePreview()">
+                  </div>
+                  <div class="form-group">
+                    <label for="crud-ai-ese">ESE Marks (Max 70) *</label>
+                    <input type="number" id="crud-ai-ese" required min="0" max="70" value="0" oninput="updateStudentFormLivePreview()">
+                  </div>
+                </div>
+              </div>
+
+              <!-- OS -->
+              <div class="crud-subject-box">
+                <div class="crud-subj-header">
+                  <strong>Operating Systems (OS) - CS2005 (3 Credits)</strong>
+                  <span class="crud-subj-preview" id="preview-os">Total: 0/100 | Grade: F</span>
+                </div>
+                <div class="crud-grid-2">
+                  <div class="form-group">
+                    <label for="crud-os-mse">MSE Marks (Max 30) *</label>
+                    <input type="number" id="crud-os-mse" required min="0" max="30" value="0" oninput="updateStudentFormLivePreview()">
+                  </div>
+                  <div class="form-group">
+                    <label for="crud-os-ese">ESE Marks (Max 70) *</label>
+                    <input type="number" id="crud-os-ese" required min="0" max="70" value="0" oninput="updateStudentFormLivePreview()">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Live Calculated Result Summary -->
+              <div class="crud-calc-summary">
+                <div class="crud-summary-col">
+                  <span class="crud-summary-lbl">Aggregate Marks</span>
+                  <span class="crud-summary-val" id="preview-total-marks">0 / 300</span>
+                </div>
+                <div class="crud-summary-col">
+                  <span class="crud-summary-lbl">Calculated SGPA</span>
+                  <span class="crud-summary-val" id="preview-sgpa">0.00</span>
+                </div>
+                <div class="crud-summary-col">
+                  <span class="crud-summary-lbl">Result Status</span>
+                  <span class="crud-summary-val" id="preview-status">FAIL</span>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Form Actions -->
+            <div class="crud-form-actions">
+              <button type="button" class="btn-cancel-form" onclick="cancelStudentForm()">Cancel and Return</button>
+              <button type="submit" class="btn-primary btn-save-large" id="btn-save-student">Save Student Record</button>
+            </div>
+          </form>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="main-footer">
+    <p>&copy; 2024-2025 Vishwakarma Institute of Technology (VIT), Pune. All Rights Reserved.</p>
+    <p style="font-size: 0.78rem; margin-top: 4px;">Examination Automation Portal &bull; Second Year B.Tech Div D &bull; Affiliated to Savitribai Phule Pune University</p>
+  </footer>
+
+  <!-- Preloaded Data & Application Controller Logic -->
+  <script src="students_data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
